@@ -763,6 +763,18 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
   libusb_device *device = NULL;
   libusb_device **device_list = NULL;
   ssize_t dev_count = libusb_get_device_list(NULL,&device_list);
+  // Fallback for a stale configured serial (e.g. a config written against
+  // the bootloader serial): when the serial matches nothing but EXACTLY ONE
+  // usable rx888 is present, repeat the search with the serial zeroed so the
+  // normal take-first path selects it.  Re-running the same loop keeps
+  // `device` pointing at the selected entry for the config-descriptor code
+  // below (the earlier one-pass fallback reused a stale pointer — ka9q PR
+  // review, 2026-07).  Never triggers when the serial matches, is unset, a
+  // bus/device address was given, or several rx888s are present.
+  int rx888_count = 0;
+  uint64_t const wanted_serial = sdr->serial;
+  bool serial_fallback = false;
+ search:
   for(int i=0; i < dev_count; i++){
     device = device_list[i];
     if(device == NULL)
@@ -813,6 +825,8 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
       fprintf(stderr,": not at least SuperSpeed; is it plugged into a blue USB jack?\n");
       continue; // Keep looking, there just might be another
     }
+    if(!serial_fallback)
+      rx888_count++; // usable rx888s seen on the first pass
     // Is this the droid we're looking for?
     uint64_t current_serialnum = strtoll(serial,NULL,16); // device serial
     uint8_t current_busnum = libusb_get_bus_number(device);
@@ -838,6 +852,16 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
       libusb_close(handle);
       handle = NULL;
     }
+  }
+  // Configured serial matched nothing but exactly one rx888 exists: retry
+  // the search accepting any unit (see fallback rationale above).
+  if(sdr->dev_handle == NULL && !serial_fallback && wanted_serial != 0
+     && USB_busnum == -1 && USB_devnum == -1 && rx888_count == 1){
+    fprintf(stderr,"rx888: configured serial %016llx not found; falling back to the only rx888 present — update 'serial =' in the config to match\n",
+	    (long long)wanted_serial);
+    serial_fallback = true;
+    sdr->serial = 0; // the take-first path selects the sole unit and records its real serial
+    goto search;
   }
   // If a device has been found, device and dev_handle will be non-NULL
   if(device == NULL || sdr->dev_handle == NULL){
