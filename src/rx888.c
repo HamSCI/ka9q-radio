@@ -1083,6 +1083,12 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
   libusb_device *device = NULL;
   libusb_device **device_list = NULL;
   ssize_t dev_count = libusb_get_device_list(NULL,&device_list);
+  // If the configured serial matches nothing but exactly one usable rx888 is present,
+  // we'll fall back to it rather than fail
+  libusb_device *fallback_device = NULL;
+  libusb_device_handle *fallback_handle = NULL;
+  uint64_t fallback_serial = 0;
+  int rx888_count = 0;
   for(int i=0; i < dev_count; i++){
     device = device_list[i];
     if(device == NULL)
@@ -1132,6 +1138,7 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
       funlockfile(stderr);
       continue; // Keep looking, there just might be another
     }
+    rx888_count++;
     // Is this the droid we're looking for?
     uint64_t const current_serialnum = strtoll(serial,NULL,16); // device serial
     uint8_t const current_busnum = libusb_get_bus_number(device);
@@ -1155,12 +1162,32 @@ static int rx888_usb_init(struct sdrstate *const sdr,const char * const firmware
       sdr->serial = current_serialnum;
       sdr->dev_handle = handle;
       break;
+    } else if(sdr->serial != 0 && fallback_handle == NULL){
+      fprintf(stderr,"\n"); // Not selected, but hold it in case nothing else matches
+      funlockfile(stderr);
+      fallback_device = device;
+      fallback_handle = handle;
+      fallback_serial = current_serialnum;
+      handle = NULL;
     } else {
       fprintf(stderr,"\n"); // Not selected; close and keep looking
       funlockfile(stderr);
       libusb_close(handle);
       handle = NULL;
     }
+  }
+  if(sdr->dev_handle == NULL && fallback_handle != NULL && rx888_count == 1){
+    // Configured serial is probably stale; use the only rx888 present and say so
+    fprintf(stderr,"rx888 serial %016llx not found; using the only rx888 present, serial %016llx\n",
+	    (long long)sdr->serial,(long long)fallback_serial);
+    sdr->serial = fallback_serial;
+    sdr->dev_handle = fallback_handle;
+    device = fallback_device;
+    fallback_handle = NULL;
+  }
+  if(fallback_handle != NULL){
+    libusb_close(fallback_handle); // More than one rx888; don't guess
+    fallback_handle = NULL;
   }
   // If a device has been found, device and dev_handle will be non-NULL
   if(device == NULL || sdr->dev_handle == NULL){
