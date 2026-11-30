@@ -1,0 +1,8 @@
+# The HamSCI fleet build: upstream plus these PR branches, merged in this order.
+# Fields: ref  PR (number, or "pending")  state  summary (the rest of the line)
+# ref names a branch this clone can see: a remote-tracking branch (remote/name) or a local one.
+# state: open, pending (no PR filed yet). A branch Phil merges or supersedes comes off this list.
+mijahauan/slip-fix  267      open     rx888 input count in step with the A/D, losses reported
+mijahauan/pilot-v2  268      open     TS-1 pilot edge detector, input epoch and anchor pair in status
+mijahauan/dechirp   303      open     config-file dechirp channels on the input counter, sweep epoch
+mijahauan/block-skip 304     open     a channel 2+ ring lengths behind keeps RTP time over the blocks it skips
