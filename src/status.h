@@ -182,6 +182,12 @@ enum status_type {
   PILOT_FILTER_DELAY = 229,  // double, channel filter group delay, seconds
   PILOT_BATTERY = 228,       // vector of 8 floats
   PILOT_ENABLE = 218,        // bool, command and status: the pilot detector on for this channel
+  // Sweep epoch (sweep_status.c): where the most recent sweep start (onset, oscillator at freq) at or before the
+  // reported block reached the A/D, on the input sample counter that INPUT_SAMPLES and the RTP timestamps count.
+  // The channel filter's delay is already taken out. Provisional numbers, kept clear of anything appended after
+  // SWEEP_START; Phil assigns the final ones
+  SWEEP_EPOCH_SAMPLE = 217, // int64, input (A/D) sample index; may be negative
+  SWEEP_EPOCH_FRAC = 216,   // double, fraction of an input sample after it, [0,1)
 };
 
 /**
