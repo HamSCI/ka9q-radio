@@ -30,3 +30,4 @@ stash
 src/pilot_test
 src/pilot-replay
 sweep_test
+src/filter_skip_test
