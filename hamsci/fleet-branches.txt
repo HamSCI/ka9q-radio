@@ -6,4 +6,4 @@ mijahauan/slip-fix  267      open     rx888 input count in step with the A/D, lo
 mijahauan/pilot-v2  268      open     TS-1 pilot edge detector, input epoch and anchor pair in status
 mijahauan/dechirp   303      open     config-file dechirp channels on the input counter, sweep epoch
 mijahauan/block-skip 304     open     a channel 2+ ring lengths behind keeps RTP time over the blocks it skips
-mijahauan/spectrum-prio pending pending spectrum threads run below the demods (realtime(0) left them at SCHED_FIFO)
+mijahauan/spectrum-prio 318     open     spectrum threads run below the demods (realtime(0) left them at SCHED_FIFO)
