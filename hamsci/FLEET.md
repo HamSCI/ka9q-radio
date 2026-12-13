@@ -32,7 +32,12 @@ and rebuild, or drop them all and run upstream.
 - `mijahauan/ka9q-radio`: the PR branches.  The pull requests come from there,
   so the branches stay there until Phil merges or closes them.  Its own `fleet`
   branch mirrors HamSCI's until sigmond installs from HamSCI.
-- HamSCI's `main` is an old copy of upstream; nothing builds from it.
+- HamSCI's `main`: the fleet build of the current sigmond release.  Michael had it
+  fast-forwarded to the v3.97 build (3eb5c76b) on 2026-12-13, so a station clone that
+  fetches `main` alone still reaches the release pin.  It moves by fast-forward when a
+  release takes a new build.  When a rebuild rewrites `fleet`, moving `main` takes a
+  force push, and that needs Michael's OK first.  (sigmond's `smd align` also widens a
+  single-branch clone when it cannot find the pin, since sigmond 1276da6.)
 
 To publish a rebuild:
 
