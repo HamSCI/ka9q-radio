@@ -42,14 +42,17 @@ FX3 = fmt_after('RX888 FX3 reports PIB errors')
 
 # (format, C arguments, expected parse) for each case
 cases = [
-    (RATE, '129601187.2, 129600000.0, 9.16, 29667UL, 0UL, 0UL, 0ULL, "n/a"',
+    (RATE, '129601187.2, 129600000.0, 9.16, "+29667", "+0", "+0", 0ULL, "n/a", "n/a"',
      dict(kind='rate', rate_hz=129601187.2, nominal_hz=129600000.0, ppm=9.16, xfers_ok=29667,
-          xfers_failed=0, xfers_short=0, missing_samples=0, fx3_pib=None)),
-    (RATE, '129598433.9, 129600000.0, -12.08, 29660UL, 2UL, 1UL, 1296000ULL, "+0"',
+          xfers_failed=0, xfers_short=0, missing_samples=0, fx3_pib=None, fx3_dma_ppm=None)),
+    (RATE, '129598433.9, 129600000.0, -12.08, "+29660", "+2", "+1", 1296000ULL, "+0", "   -12.07 ppm"',
      dict(kind='rate', rate_hz=129598433.9, ppm=-12.08, xfers_failed=2, xfers_short=1,
-          missing_samples=1296000, fx3_pib=0)),
-    (RATE, '64800000.0, 64800000.0, 0.0, 14830UL, 0UL, 0UL, 0ULL, "+4294967295"',
-     dict(kind='rate', fx3_pib=4294967295)),
+          missing_samples=1296000, fx3_pib=0, fx3_dma_ppm=-12.07)),
+    (RATE, '64800000.0, 64800000.0, 0.0, "+14830", "+0", "+0", 0ULL, "+4294967295", "    +0.03 ppm"',
+     dict(kind='rate', fx3_pib=4294967295, fx3_dma_ppm=0.03)),
+    (RATE, '127676196.2, 129600000.0, -14844.17, "+29225", "+12", "+3", 4194304ULL, "+0", "-14844.20 ppm"',
+     dict(kind='rate', ppm=-14844.17, xfers_ok=29225, xfers_failed=12, xfers_short=3,
+          missing_samples=4194304, fx3_pib=0, fx3_dma_ppm=-14844.20)),
     (FX3, '3u, 0x1234u, 0u, 7u, " (CHANGED: firmware reset)", "FX3 OVERFLOW: ADC samples dropped before USB"',
      dict(kind='fx3', pib=3, faults=0, boot=7, reset=True)),
     (FX3, '0u, 0u, 2u, 7u, "", "investigate"',
