@@ -27,10 +27,13 @@ and rebuild, or drop them all and run upstream.
 | block-skip | ka9q/ka9q-radio#304 | a channel that falls 2 or more ring lengths behind advances RTP time over the blocks it skips |
 | spectrum-prio | ka9q/ka9q-radio#318 | spectrum threads run below the demods |
 | fx3-stats | pending | reads the FX3's GETSTATS counters each minute; the rate line ends `; FX3 PIB errors (n/a\|+N)`; built on slip-fix |
+| fft-late | pending | counts input blocks the front end overwrites before the forward FFT reads them; logs `FFT LATE` per episode and `FFT margin` once a minute |
 
 ## Where it lives
 
 - `HamSCI/ka9q-radio`, branch `fleet`: the build stations install.
+- `HamSCI/ka9q-radio`, branch `fft-late`: the one PR branch kept here; the rebuild
+  list names it through a git remote called `hamsci`.
 - `mijahauan/ka9q-radio`: the PR branches.  The pull requests come from there,
   so the branches stay there until Phil merges or closes them.  Its own `fleet`
   branch mirrors HamSCI's until sigmond installs from HamSCI.
