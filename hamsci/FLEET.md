@@ -27,7 +27,7 @@ and rebuild, or drop them all and run upstream.
 | block-skip | ka9q/ka9q-radio#304 | a channel that falls 2 or more ring lengths behind advances RTP time over the blocks it skips |
 | spectrum-prio | ka9q/ka9q-radio#318 | spectrum threads run below the demods |
 | fx3-stats | pending | reads the FX3's GETSTATS counters each minute; the rate line ends `; FX3 PIB errors (n/a\|+N)`; built on slip-fix |
-| fft-late | pending | counts input blocks the front end overwrites before the forward FFT reads them; logs `FFT LATE` per episode and `FFT margin` once a minute |
+| fft-late | ka9q/ka9q-radio#326 | counts input blocks the front end overwrites before the forward FFT reads them; logs `FFT LATE` per episode and `FFT margin` once a minute |
 
 ## Where it lives
 

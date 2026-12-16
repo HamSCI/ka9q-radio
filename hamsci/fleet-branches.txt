@@ -8,4 +8,4 @@ mijahauan/dechirp   303      open     config-file dechirp channels on the input 
 mijahauan/block-skip 304     open     a channel 2+ ring lengths behind keeps RTP time over the blocks it skips
 mijahauan/spectrum-prio 318     open     spectrum threads run below the demods (realtime(0) left them at SCHED_FIFO)
 mijahauan/fx3-stats pending  pending  FX3 overflow (PIB error) counts from GETSTATS in the once-a-minute rate line
-hamsci/fft-late pending  pending  logs input blocks the front end overwrites before the FFT reads them (FFT LATE, FFT margin)
+hamsci/fft-late 326     open     logs input blocks the front end overwrites before the FFT reads them (FFT LATE, FFT margin)
