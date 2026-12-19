@@ -9,3 +9,4 @@ mijahauan/block-skip 304     open     a channel 2+ ring lengths behind keeps RTP
 mijahauan/spectrum-prio 318     open     spectrum threads run below the demods (realtime(0) left them at SCHED_FIFO)
 mijahauan/fx3-stats pending  pending  FX3 overflow (PIB error) counts from GETSTATS in the once-a-minute rate line
 hamsci/fft-late 326     open     logs input blocks the front end overwrites before the FFT reads them (FFT LATE, FFT margin)
+hamsci/radiod-mlock pending  pending  radiod mlocks itself (MCL_ONFAULT) so compaction cannot stall the RX888 reader; LimitMEMLOCK=infinity

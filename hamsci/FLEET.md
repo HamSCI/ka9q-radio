@@ -28,6 +28,7 @@ and rebuild, or drop them all and run upstream.
 | spectrum-prio | ka9q/ka9q-radio#318 | spectrum threads run below the demods |
 | fx3-stats | pending | reads the FX3's GETSTATS counters each minute; the rate line ends `; FX3 PIB errors (n/a\|+N)`; built on slip-fix |
 | fft-late | ka9q/ka9q-radio#326 | counts input blocks the front end overwrites before the forward FFT reads them; logs `FFT LATE` per episode and `FFT margin` once a minute |
+| radiod-mlock | pending | radiod locks its memory (mlockall MCL_ONFAULT) so compaction can't migrate the buffers usbfs copies RX888 transfers into and stall the FFT input; radiod@.service sets LimitMEMLOCK=infinity |
 
 ## Where it lives
 
