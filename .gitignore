@@ -32,3 +32,5 @@ stash
 src/filter_skip_test
 sweep_test
 client_status_test
+src/pilot_test
+src/pilot-replay

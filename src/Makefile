@@ -124,7 +124,7 @@ EXECS = ctcss control fft-gen jt-decoded metadump monitor opussend pcmrecord pcm
 ## library elements
 LIBRADIO = parse.o timing.o misc.o multicast.o rtp.o config.o sched.o avahi.o avahi_browse.o
 LIBDSP = kernels.o filter.o iir.o window.o osc.o pll.o sine.o sincospi.o sincospif.o dcs.o
-LIBSTATUS = status.o decode_status.o client_status.o sweep.o sweep_status.o
+LIBSTATUS = status.o decode_status.o client_status.o sweep.o sweep_status.o pilot_status.o
 
 ## installed for programs built outside this tree, which find them with "pkg-config ka9q-radio"
 # radio.h, import.h, avahi.h and every local header they include; config_paths.h is generated
@@ -134,15 +134,15 @@ DEVLIBS = libradio.a libstatus.a libdsp.a
 DEVHEADERS = avahi.h client_status.h config.h config_paths.h dcs.h defaults.h filter.h iir.h import.h ka9q-math.h misc.h multicast.h nco.h pll.h radio.h rtp.h status.h sweep.h timing.h window.h
 
 # radiod uses a lot of unique objects. It should probably move to its own directory
-RADIOD_OBJECTS = main.o audio.o avahi.o modes.o fm.o wfm.o linear.o spectrum.o radio.o n0.o radio_status.o rtcp.o libdsp.a libstatus.a libradio.a
+RADIOD_OBJECTS = main.o audio.o avahi.o modes.o fm.o wfm.o linear.o spectrum.o radio.o n0.o radio_status.o rtcp.o pilot.o pilot_chan.o libdsp.a libstatus.a libradio.a
 
 ## source files for dependency generation (see DEPS=)
 # List every .c file in the tree so `-include $(DEPS)` picks up
 # header-change rebuild dependencies even for optional drivers
 # (bladerf, fobos, hackrf, hydrasdr, sdrplay, ...) whose targets
 # are gated by ENABLE_*.
-HFILES = attr.h ax25.h bandplan.h client_status.h conf.h config_paths.h config.h dcs.h decimate.h defaults.h ezusb.h fcd.h fcdhidcmd.h filter.h hidapi.h iir.h misc.h monitor.h morse.h multicast.h nco.h osc.h pll.h radio.h rational.h rx888.h si5351.h status.h sweep.h timing.h
-CFILES = airspy.c airspyhf.c aprs.c aprsfeed.c attr.c audio.c avahi_browse.c avahi.c ax25.c bandplan.c bladerf.c client_status_test.c client_status.c config.c control.c ctcss.c cwd.c dcs.c decimate.c decode_status.c dump.c ezusb.c fcd.c fft-gen.c filter_skip_test.c filter.c fm.c fobos.c funcube.c hackrf.c hid-libusb.c hydrasdr.c iir.c jt-decoded.c linear.c main.c makesine.c metadump.c misc.c modes.c monitor-data.c monitor-display.c monitor-repeater.c monitor.c morse.c multicast.c n0.c opusd.c opussend.c osc.c packetd.c pcmcat.c pcmrecord.c pcmsend.c pcmspawn.c pll.c powers.c radio_status.c radio.c rdsd.c rtcp.c rtlsdr.c rtp.c rv.c rx888_boot.c rx888.c sdrplay.c set_xcvr.c setfilt.c show-pkt.c show-sig.c si5351.c sig_gen.c sincospi.c sincospif.c sine.c spectrum.c status.c stereod.c sweep_status.c sweep_test.c sweep.c tune.c wd-record.c wfm.c window.c
+HFILES = attr.h ax25.h bandplan.h client_status.h conf.h config_paths.h config.h dcs.h decimate.h defaults.h ezusb.h fcd.h fcdhidcmd.h filter.h hidapi.h iir.h misc.h monitor.h morse.h multicast.h nco.h osc.h pilot.h pilot_chan.h pll.h radio.h rational.h rx888.h si5351.h status.h sweep.h timing.h
+CFILES = airspy.c airspyhf.c aprs.c aprsfeed.c attr.c audio.c avahi_browse.c avahi.c ax25.c bandplan.c bladerf.c client_status_test.c client_status.c config.c control.c ctcss.c cwd.c dcs.c decimate.c decode_status.c dump.c ezusb.c fcd.c fft-gen.c filter_skip_test.c filter.c fm.c fobos.c funcube.c hackrf.c hid-libusb.c hydrasdr.c iir.c jt-decoded.c linear.c main.c makesine.c metadump.c misc.c modes.c monitor-data.c monitor-display.c monitor-repeater.c monitor.c morse.c multicast.c n0.c opusd.c opussend.c osc.c packetd.c pcmcat.c pilot.c pilot_chan.c pilot_replay.c pilot_status.c pilot_test.c pcmrecord.c pcmsend.c pcmspawn.c pll.c powers.c radio_status.c radio.c rdsd.c rtcp.c rtlsdr.c rtp.c rv.c rx888_boot.c rx888.c sdrplay.c set_xcvr.c setfilt.c show-pkt.c show-sig.c si5351.c sig_gen.c sincospi.c sincospif.c sine.c spectrum.c status.c stereod.c sweep_status.c sweep_test.c sweep.c tune.c wd-record.c wfm.c window.c
 
 ## hardware plug-in module enables
 # The software signal generator front end is build by default. Others are added by the ENABLE_* options below
@@ -228,7 +228,7 @@ ifeq ($(strip $(DEB_BUILD_ARCH))$(UNAME_S),Linux)
 endif
 
 clean:
-	rm -f *.o *.a *.d *.so config_paths.h ka9q-radio.pc sine.c makesine filter_skip_test sweep_test client_status_test $(DAEMONS) $(EXECS) $(DYNAMIC_DRIVERS)
+	rm -f *.o *.a *.d *.so config_paths.h ka9q-radio.pc sine.c makesine filter_skip_test sweep_test client_status_test pilot_test pilot-replay $(DAEMONS) $(EXECS) $(DYNAMIC_DRIVERS)
 
 uninstall:
 	rm -f $(addprefix $(DESTDIR)$(sbindir)/,$(DAEMONS))
@@ -313,6 +313,13 @@ pcmrecord: pcmrecord.o attr.o libstatus.a libradio.a
 
 pcmsend: pcmsend.o libradio.a
 	$(CC) $(LDFLAGS) -o $@ $^ -lportaudio $(LDLIBS)
+
+# TS-1 pilot detector: unit tests and offline replay (not installed)
+pilot_test: pilot_test.o pilot.o pilot_status.o status.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+pilot-replay: pilot_replay.o pilot.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 powers: powers.o dump.o libstatus.a libradio.a
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
