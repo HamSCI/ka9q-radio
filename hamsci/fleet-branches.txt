@@ -1,0 +1,11 @@
+# The HamSCI fleet build: upstream plus these PR branches, merged in this order.
+# Fields: ref  PR (number, or "pending")  state  summary (the rest of the line)
+# ref names a branch this clone can see: a remote-tracking branch (remote/name) or a local one.
+# state: open, pending (no PR filed yet). A branch Phil merges or supersedes comes off this list.
+mijahauan/pilot-v2  268      open     TS-1 pilot edge detector, input epoch and anchor pair in status
+
+# Rebuilt 2026-12-24 on ka9q/main 4a4bb64c.  Off the list since the v3.100 build:
+#   slip-fix #267, dechirp #303, block-skip #304, fft-late #326, dynamic-lifetime #316: merged by Phil
+#   fx3-stats: merged by Phil as #363
+#   radiod-mlock: upstream (src/main.c mlockall, radiod@.service LimitMEMLOCK=infinity)
+#   spectrum-prio #318: closed; Phil fixed it his own way (7fd25679, spectrum demods under norealtime())
