@@ -513,6 +513,13 @@ bool decode_radio_commands(chan_t * const chan,uint8_t const * const buffer,int 
     case STATUS_INTERVAL:
       chan->status.output_interval = abs(decode_int(cp,optlen));
       break;
+    case OUTPUT_TTL:
+      // Per-channel TTL from the client. Only 0 vs non-zero matters: radiod keeps two
+      // output sockets (Output_fd, TTL from the global section; Output_fd0, TTL 0 =
+      // loopback only), and every sender picks one per packet from chan->output.ttl.
+      // TTL 0 keeps a stream that is consumed on this host off the network interface.
+      chan->output.ttl = abs(decode_int(cp,optlen)) != 0 ? 1 : 0;
+      break;
     case OUTPUT_ENCODING:
       {
 	enum encoding const encoding = decode_int(cp,optlen);
